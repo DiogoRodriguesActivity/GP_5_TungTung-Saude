@@ -1,4 +1,6 @@
+package classes_dominio;
 import java.util.Date;
+
 
 public class AtendimentoEmergencia extends Consulta{
     private Prioridade prioridade;

@@ -1,3 +1,5 @@
+package classes_dominio;
+
 public class Cirurgiao extends ProfissionalSaude {
 
         public Cirurgiao(String registroProfissional,String nome, String telefone, String email){

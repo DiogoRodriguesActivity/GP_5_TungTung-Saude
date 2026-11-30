@@ -1,3 +1,5 @@
+package classes_dominio;
+
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.Date;

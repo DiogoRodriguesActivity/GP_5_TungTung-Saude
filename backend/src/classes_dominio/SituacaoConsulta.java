@@ -1,3 +1,5 @@
+package classes_dominio;
+
 public enum SituacaoConsulta {
     AGENDADA,
     CONFIRMADA,

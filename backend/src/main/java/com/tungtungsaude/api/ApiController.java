@@ -1,4 +1,4 @@
-package com.tungtungsaude.api;
+package main.java.com.tungtungsaude.api;
 
 import java.util.Map;
 

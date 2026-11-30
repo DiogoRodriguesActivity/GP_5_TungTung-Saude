@@ -1,3 +1,5 @@
+package classes_dominio;
+
 public class ProfissionalIndisponivelException extends RuntimeException{
 
     

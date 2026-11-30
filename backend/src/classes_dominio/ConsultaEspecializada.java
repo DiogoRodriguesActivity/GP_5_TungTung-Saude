@@ -1,3 +1,5 @@
+package classes_dominio;
+
 import java.util.Date;
 
 public class ConsultaEspecializada extends Consulta{
