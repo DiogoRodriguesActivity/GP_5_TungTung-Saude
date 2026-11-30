@@ -1,3 +1,5 @@
+package classes_dominio;
+
 public class Quarto {
     private String numero;
     private String andar;

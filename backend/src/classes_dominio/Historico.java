@@ -1,3 +1,5 @@
+package classes_dominio;
+
 import java.util.ArrayList;
 public class Historico {
     private String idHistorico;

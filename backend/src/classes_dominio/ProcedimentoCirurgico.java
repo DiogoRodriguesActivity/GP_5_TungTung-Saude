@@ -1,3 +1,5 @@
+package classes_dominio;
+
 import java.time.LocalDateTime;
 
 public class ProcedimentoCirurgico extends Consulta {

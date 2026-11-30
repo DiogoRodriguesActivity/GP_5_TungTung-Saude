@@ -1,3 +1,5 @@
+package classes_dominio;
+
 import java.util.ArrayList;
 public abstract class ProfissionalSaude {
     private String registroProfissional;

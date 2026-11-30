@@ -1,4 +1,4 @@
-package com.tungtungsaude;
+package main.java.com.tungtungsaude;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
