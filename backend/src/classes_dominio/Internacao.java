@@ -4,6 +4,7 @@ import java.util.Date;
 import java.time.LocalDate;
 
 public class Internacao {
+    private String idPaciente;
     private String idConsulta;
     private String idQuarto;
     private Date horario;
@@ -12,22 +13,41 @@ public class Internacao {
     private Date altaEfetiva;
     private String observacoes;
 
-    public Internacao(String idConsulta, String idQuarto, Date horario, Date dataEntrada, LocalDate altaPrevista, 
-        Date altaEfetiva, String observacoes
+    public Internacao(String idPaciente, String idConsulta, String idQuarto, LocalDate altaPrevista,
+        String observacoes
     ){
+        Date agora = new Date();
+        this.idPaciente = idPaciente;
         this.idConsulta = idConsulta;
         this.idQuarto = idQuarto;
-        this.horario=horario;
-        this.dataEntrada = dataEntrada;
-        this.altaEfetiva = altaEfetiva;
+        this.horario = agora;
+        this.dataEntrada = agora;
         this.altaPrevista = altaPrevista;
+        this.altaEfetiva = null;
         this.observacoes = observacoes;
-
     }
+
+    public void registrarAlta(){
+        if(altaEfetiva != null){
+            throw new IllegalStateException("Essa internação já recebeu alta");
+        }
+        this.altaEfetiva = new Date();
+    }
+
+    public boolean estaAtiva(){
+        return altaEfetiva == null;
+    }
+
     public String buscarObservacao(){
         return getObservacoes();
     }
 
+    public String getIdPaciente() {
+        return idPaciente;
+    }
+    public void setIdPaciente(String idPaciente) {
+        this.idPaciente = idPaciente;
+    }
     public String getIdConsulta() {
         return idConsulta;
     }
@@ -70,9 +90,5 @@ public class Internacao {
     public void setObservacoes(String observacoes) {
         this.observacoes = observacoes;
     }
-
-
-
-
 
 }
