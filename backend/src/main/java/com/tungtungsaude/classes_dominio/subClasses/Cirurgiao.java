@@ -1,13 +1,20 @@
 package main.java.com.tungtungsaude.classes_dominio.subClasses;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Transient;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 
+@Entity
+@DiscriminatorValue("CIRURGIAO")
 public class Cirurgiao extends ProfissionalSaude {
 
+    @Transient
     private List<ProcedimentoCirurgico> procedimentosRealizados;
 
     public Cirurgiao(String registroProfissional, String nome, String telefone, String email) {

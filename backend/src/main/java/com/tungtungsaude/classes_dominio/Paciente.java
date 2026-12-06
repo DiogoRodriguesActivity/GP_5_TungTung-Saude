@@ -6,19 +6,40 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
+
+@Entity
+@Table(name = "pacientes")
 public class Paciente {
 
+    @Id
     private String idPaciente;
+    @Column(nullable = false, unique = true)
     private String cpf;
+    @Column(nullable = false)
     private String nome;
     private LocalDate dataNascimento;
     private String telefone;
+    @ElementCollection
+    @CollectionTable(name = "paciente_telefones", joinColumns = @JoinColumn(name = "paciente_id"))
+    @Column(name = "telefone")
     private List<String> telefoneOutro;
     private String endereco;
     private String email;
     private String idAcompanhante;
     private String acompanhanteNome;
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "historico_id")
     private Historico historico;
 
     public Paciente() {

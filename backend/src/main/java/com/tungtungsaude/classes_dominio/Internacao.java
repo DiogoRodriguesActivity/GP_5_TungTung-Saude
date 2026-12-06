@@ -3,9 +3,21 @@ package main.java.com.tungtungsaude.classes_dominio;
 import java.util.Date;
 import java.time.LocalDate;
 
+import java.util.UUID;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 
+@Entity
+@Table(name = "internacoes")
 public class Internacao {
+    @Id
+    private String idInternacao;
     private String idConsulta;
     private String idQuarto;
     private Date horario;
@@ -13,13 +25,24 @@ public class Internacao {
     private LocalDate altaPrevista;
     private Date altaEfetiva;
     private String observacoes;
+    @ManyToOne
+    @JoinColumn(name = "paciente_id")
     private Paciente paciente;
+    @ManyToOne
+    @JoinColumn(name = "profissional_id")
     private ProfissionalSaude profissional;
+    @ManyToOne
+    @JoinColumn(name = "quarto_id")
     private Quarto quarto;
+
+    protected Internacao() {
+        this.idInternacao = UUID.randomUUID().toString();
+    }
 
     public Internacao(String idConsulta, String idQuarto, Date horario, Date dataEntrada, LocalDate altaPrevista,
         Date altaEfetiva, String observacoes
     ){
+        this.idInternacao = UUID.randomUUID().toString();
         this.idConsulta = idConsulta;
         this.idQuarto = idQuarto;
         this.horario = horario;
@@ -30,6 +53,7 @@ public class Internacao {
     }
 
     public Internacao(Paciente paciente, ProfissionalSaude profissional, Quarto quarto, Date dataEntrada, LocalDate altaPrevista, String observacoes) {
+        this.idInternacao = UUID.randomUUID().toString();
         if (paciente == null || profissional == null || quarto == null) {
             throw new IllegalArgumentException("Paciente, profissional e quarto não podem ser nulos");
         }
@@ -53,6 +77,12 @@ public class Internacao {
         }
     }
 
+    public String getIdInternacao() {
+        return idInternacao;
+    }
+    public void setIdInternacao(String idInternacao) {
+        this.idInternacao = idInternacao;
+    }
     public String buscarObservacao(){
         return getObservacoes();
     }

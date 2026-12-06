@@ -1,13 +1,23 @@
 package main.java.com.tungtungsaude.classes_dominio;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.QuartoCheioException;
 
+@Entity
+@Table(name = "quartos")
 public class Quarto {
+    @Id
     private String numero;
     private String andar;
     private int capacidadeMaxima;
     private int capacidadeAtual;
     private boolean situacao;
+
+    protected Quarto() {
+    }
 
     public Quarto(String numero, String andar, int capacidadeMaxima){
         if (capacidadeMaxima < 1) {

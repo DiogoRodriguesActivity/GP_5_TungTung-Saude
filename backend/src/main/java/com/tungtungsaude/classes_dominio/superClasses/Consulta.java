@@ -5,16 +5,48 @@ import main.java.com.tungtungsaude.classes_dominio.Paciente;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
 import java.time.LocalDateTime;
+import java.util.UUID;
+
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "consultas")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipo_consulta", discriminatorType = DiscriminatorType.STRING)
 public abstract class Consulta{
+    @Id
+    private String idConsulta;
     private LocalDateTime dataConsulta;
+    @Enumerated(EnumType.STRING)
     private SituacaoConsulta status;
     private String motivo;
     private String observacoes;
+    @ManyToOne
+    @JoinColumn(name = "profissional_id")
     private ProfissionalSaude profissional;
+    @ManyToOne
+    @JoinColumn(name = "paciente_id")
     private Paciente paciente;
+    @Enumerated(EnumType.STRING)
     private Especialidade especialidade;
 
+    protected Consulta() {
+        this.idConsulta = UUID.randomUUID().toString();
+        status = SituacaoConsulta.AGENDADA;
+    }
+
     public Consulta(LocalDateTime dataConsulta,String motivo,ProfissionalSaude profissional,Paciente paciente,Especialidade especialidade){
+        this.idConsulta = UUID.randomUUID().toString();
         this.dataConsulta = dataConsulta;
         this.motivo = motivo;
         this.profissional = profissional;
@@ -132,6 +164,12 @@ public abstract class Consulta{
     }
     public void setDataConsulta(LocalDateTime dataConsulta) {
         this.dataConsulta = dataConsulta;
+    }
+    public String getIdConsulta() {
+        return idConsulta;
+    }
+    public void setIdConsulta(String idConsulta) {
+        this.idConsulta = idConsulta;
     }
     public SituacaoConsulta getStatus() {
         return status;

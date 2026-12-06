@@ -2,18 +2,46 @@ package main.java.com.tungtungsaude.classes_dominio.superClasses;
 
 import java.util.ArrayList;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorType;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
 import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
+@Entity
+@Table(name = "profissionais")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipo_profissional", discriminatorType = DiscriminatorType.STRING)
 public abstract class ProfissionalSaude {
+    @Id
     private String registroProfissional;
     private String nome;
     private String telefone;
     private String email;
+    @ElementCollection
+    @CollectionTable(name = "profissional_especialidades", joinColumns = @JoinColumn(name = "profissional_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "especialidade")
     private ArrayList<Especialidade> atuacoes;
     private Boolean disponibilidade;
 
+
+    protected ProfissionalSaude() {
+        atuacoes = new ArrayList<Especialidade>();
+        disponibilidade = true;
+    }
 
     public ProfissionalSaude(String registroProfissional,String nome, String telefone, String email){
         this.registroProfissional = registroProfissional;

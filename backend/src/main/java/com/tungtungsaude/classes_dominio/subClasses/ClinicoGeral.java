@@ -1,5 +1,8 @@
 package main.java.com.tungtungsaude.classes_dominio.subClasses;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
 import java.time.LocalDateTime;
 
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
@@ -8,6 +11,8 @@ import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIneleg
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 
+@Entity
+@DiscriminatorValue("CLINICO_GERAL")
 public class ClinicoGeral extends ProfissionalSaude {
 
     public ClinicoGeral(String registroProfissional, String nome, String telefone, String email) {
