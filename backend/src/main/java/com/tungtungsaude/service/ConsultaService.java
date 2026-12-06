@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import main.java.com.tungtungsaude.classes_dominio.Enum.SituacaoConsulta;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.AtendimentoIndisponivelException;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
+import main.java.com.tungtungsaude.classes_dominio.SalaCirurgica;
 import main.java.com.tungtungsaude.classes_dominio.subClasses.AtendimentoEmergencia;
 import main.java.com.tungtungsaude.classes_dominio.subClasses.Cirurgiao;
 import main.java.com.tungtungsaude.classes_dominio.subClasses.ClinicoGeral;
@@ -16,6 +17,10 @@ import main.java.com.tungtungsaude.classes_dominio.subClasses.ConsultaRotina;
 import main.java.com.tungtungsaude.classes_dominio.subClasses.ProcedimentoCirurgico;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 import main.java.com.tungtungsaude.repository.ConsultaRepository;
+
+// Atenção, tomei pela minha cabeça mesmo que uma consulta vai ter ali uns 60 minutos, não tem como saber se uma consulta vai durar 
+// 3 minutos ou 1 hora, então vou deixar uns 60 minutos que acredito que seja um tempo razoável pra uma consulta.
+
 
 @Service
 public class ConsultaService {
@@ -95,5 +100,28 @@ public class ConsultaService {
         }
     }
 
-    private void validarSalaCirurgica(Consulta consulta) {}
+    private void validarSalaCirurgica(Consulta consulta) {
+        if (!(consulta instanceof ProcedimentoCirurgico)) {
+            return;
+        }
+        ProcedimentoCirurgico procedimento = (ProcedimentoCirurgico) consulta;
+        SalaCirurgica sala = procedimento.getSalaCirurgica();
+        if (sala == null) {
+            return;
+        }
+        LocalDateTime inicio = procedimento.getHorarioPrevisto() != null
+                ? procedimento.getHorarioPrevisto()
+                : procedimento.getDataConsulta();
+        if (inicio == null) {
+            throw new AtendimentoIndisponivelException(
+                    "Horário previsto do procedimento não pode ser nulo");
+        }
+        LocalDateTime fim = procedimento.getHorarioFim() != null
+                ? procedimento.getHorarioFim()
+                : inicio.plusMinutes(DURACAO_MINUTOS);
+        if (repository.existsConflitoSalaCirurgica(sala, STATUS_ATIVOS, inicio, fim)) {
+            throw new AtendimentoIndisponivelException(
+                    "Sala cirúrgica já reservada nesse período");
+        }
+    }
 }
