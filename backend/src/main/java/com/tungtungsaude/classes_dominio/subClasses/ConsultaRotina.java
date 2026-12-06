@@ -1,5 +1,8 @@
 package main.java.com.tungtungsaude.classes_dominio.subClasses;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
 import java.time.LocalDateTime;
 
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
@@ -9,6 +12,8 @@ import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
 
+@Entity
+@DiscriminatorValue("ROTINA")
 public class ConsultaRotina extends Consulta{
 
 

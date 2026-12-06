@@ -1,4 +1,9 @@
 package main.java.com.tungtungsaude.classes_dominio.subClasses;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import main.java.com.tungtungsaude.classes_dominio.Enum.Prioridade;
 import main.java.com.tungtungsaude.classes_dominio.Enum.SituacaoConsulta;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
@@ -8,7 +13,10 @@ import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
 import java.time.LocalDateTime;
+@Entity
+@DiscriminatorValue("EMERGENCIA")
 public class AtendimentoEmergencia extends Consulta{
+    @Enumerated(EnumType.STRING)
     private Prioridade prioridade;
 
     public AtendimentoEmergencia(LocalDateTime dataConsulta,String motivo,ProfissionalSaude profissional,

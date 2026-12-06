@@ -1,16 +1,29 @@
 package main.java.com.tungtungsaude.classes_dominio;
 
 import java.util.ArrayList;
+import java.util.UUID;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
+
+@Entity
+@Table(name = "historicos")
 public class Historico {
+    @Id
     private String idHistorico;
     private String observacoes;
     private String observacoesMedicas;
+    @Transient
     private ArrayList<Internacao> internacoes;
+    @Transient
     private ArrayList<Consulta> consultas;   
     
     public Historico(){
+        this.idHistorico = UUID.randomUUID().toString();
         this.internacoes = new  ArrayList<Internacao>();
         this.consultas = new ArrayList<Consulta>();
     }

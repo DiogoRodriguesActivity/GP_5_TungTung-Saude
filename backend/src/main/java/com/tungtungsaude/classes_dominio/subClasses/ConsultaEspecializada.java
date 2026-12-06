@@ -1,5 +1,8 @@
 package main.java.com.tungtungsaude.classes_dominio.subClasses;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
@@ -7,8 +10,11 @@ import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
 import java.time.LocalDateTime;
+@Entity
+@DiscriminatorValue("ESPECIALIZADA")
 public class ConsultaEspecializada extends Consulta{
     
+
 
 
     public ConsultaEspecializada(LocalDateTime dataConsulta,String motivo,ProfissionalSaude profissional,Paciente paciente,Especialidade especialidade){
