@@ -4,10 +4,13 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 import java.time.LocalDateTime;
 
 import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
+import main.java.com.tungtungsaude.classes_dominio.SalaCirurgica;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 import main.java.com.tungtungsaude.classes_dominio.Enum.StatusCirurgico;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
@@ -26,6 +29,10 @@ public class ProcedimentoCirurgico extends Consulta {
     private LocalDateTime horarioFim;
     @Enumerated(EnumType.STRING)
     private StatusCirurgico statusCirurgico;
+
+    @ManyToOne
+    @JoinColumn(name = "sala_cirurgica_id")
+    private SalaCirurgica salaCirurgica;
 
     public ProcedimentoCirurgico(LocalDateTime dataConsulta, String motivo, ProfissionalSaude profissional, Paciente paciente, Especialidade especialidade, Especialidade tipoCirurgico, String observacaoPreCirurgia, LocalDateTime horarioPrevisto, StatusCirurgico status){
         super(dataConsulta, motivo, profissional, paciente, especialidade);
@@ -158,6 +165,14 @@ public class ProcedimentoCirurgico extends Consulta {
     public void setStatusCirurgico(StatusCirurgico status) {
         validarTransicaoCirurgica(status);
         this.statusCirurgico = status;
+    }
+
+    public SalaCirurgica getSalaCirurgica() {
+        return salaCirurgica;
+    }
+
+    public void setSalaCirurgica(SalaCirurgica salaCirurgica) {
+        this.salaCirurgica = salaCirurgica;
     }
 
     @Override
