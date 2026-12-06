@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
 import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 
@@ -33,7 +33,7 @@ public class ClinicoGeral extends ProfissionalSaude {
                     especialidade);
             return novaConsulta;
         } else {
-            throw new ProfissionalInelegivelException("Esse profissional não está consultando esse paciente");
+            throw new ProfissionalIncompativelException("Esse profissional não está consultando esse paciente");
         }
     }
 
@@ -50,7 +50,7 @@ public class ClinicoGeral extends ProfissionalSaude {
                     paciente,
                     especialidade);
         } else {
-            throw new ProfissionalInelegivelException("Esse profissional não está consultando esse paciente");
+            throw new ProfissionalIncompativelException("Esse profissional não está consultando esse paciente");
         }
     }
 }

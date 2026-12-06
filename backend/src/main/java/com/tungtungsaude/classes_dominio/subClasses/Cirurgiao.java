@@ -7,7 +7,7 @@ import jakarta.persistence.Transient;
 import java.util.ArrayList;
 import java.util.List;
 
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 
 @Entity
@@ -27,7 +27,7 @@ public class Cirurgiao extends ProfissionalSaude {
             throw new IllegalArgumentException("Procedimento não pode ser nulo");
         }
         if (procedimento.getProfissional() != this) {
-            throw new ProfissionalInelegivelException("Procedimento não está atribuído a este cirurgião");
+            throw new ProfissionalIncompativelException("Procedimento não está atribuído a este cirurgião");
         }
         procedimentosRealizados.add(procedimento);
     }

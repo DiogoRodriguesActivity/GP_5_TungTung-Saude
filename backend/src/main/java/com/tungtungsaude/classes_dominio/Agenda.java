@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
-
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.AtendimentoIndisponivelException;
 public class Agenda {
 
     private Map<String, Agendamento> agendamentos;
@@ -15,18 +15,15 @@ public class Agenda {
         this.agendamentos = new HashMap<>();
     }
 
-    public boolean verificarDisponibilidade(
-            LocalDateTime inicio,
-            LocalDateTime fim,
-            ProfissionalSaude profissional,
-            Paciente paciente) {
+    public boolean verificarDisponibilidade(LocalDateTime inicio, LocalDateTime fim, ProfissionalSaude profissional,Paciente paciente)
+    throws AtendimentoIndisponivelException{
 
         if (inicio == null || fim == null || profissional == null || paciente == null) {
-            throw new IllegalArgumentException("Dados do agendamento não podem ser nulos");
+            throw new AtendimentoIndisponivelException("Dados do agendamento não podem ser nulos");
         }
 
         if (!inicio.isBefore(fim)) {
-            throw new IllegalArgumentException("O início deve ser anterior ao fim");
+            throw new AtendimentoIndisponivelException("O início deve ser anterior ao fim");
         }
 
         for (Agendamento existente : agendamentos.values()) {
@@ -35,15 +32,11 @@ public class Agenda {
                 continue;
             }
 
-            boolean conflitoHorario =
-                    inicio.isBefore(existente.getFim())
-                    && fim.isAfter(existente.getInicio());
+            boolean conflitoHorario = inicio.isBefore(existente.getFim()) && fim.isAfter(existente.getInicio());
 
-            boolean mesmoProfissional =
-                    existente.getProfissional().equals(profissional);
+            boolean mesmoProfissional = existente.getProfissional().equals(profissional);
 
-            boolean mesmoPaciente =
-                    existente.getPaciente().equals(paciente);
+            boolean mesmoPaciente = existente.getPaciente().equals(paciente);
 
             if (conflitoHorario && (mesmoProfissional || mesmoPaciente)) {
                 return false;
@@ -53,20 +46,16 @@ public class Agenda {
         return true;
     }
 
-    public String agendar(
-            LocalDateTime inicio,
-            LocalDateTime fim,
-            ProfissionalSaude profissional,
-            Paciente paciente) {
+    public String agendar( LocalDateTime inicio, LocalDateTime fim, ProfissionalSaude profissional,Paciente paciente)
+    throws AtendimentoIndisponivelException{
 
         if (!verificarDisponibilidade(inicio, fim, profissional, paciente)) {
-            throw new IllegalStateException("Horário indisponível");
+            throw new AtendimentoIndisponivelException("Horário indisponível");
         }
 
         String id = UUID.randomUUID().toString();
 
-        agendamentos.put(id, new Agendamento(
-                inicio, fim, profissional, paciente));
+        agendamentos.put(id, new Agendamento(inicio, fim, profissional, paciente));
 
         return id;
     }
