@@ -1,7 +1,10 @@
 package classes_dominio;
 
 import org.junit.jupiter.api.Test;
+
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.QuartoSemVagasException;
 import static org.junit.jupiter.api.Assertions.*;
+import main.java.com.tungtungsaude.classes_dominio.*;
 
 public class GerenciadorInternacoesTest {
 
