@@ -1,9 +1,0 @@
-package main.java.com.tungtungsaude.classes_dominio;
-
-public class Cirurgiao extends ProfissionalSaude {
-
-        public Cirurgiao(String registroProfissional,String nome, String telefone, String email){
-            super(registroProfissional, nome, telefone, email);
-        }
-
-}

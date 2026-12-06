@@ -3,6 +3,8 @@ package main.java.com.tungtungsaude.classes_dominio;
 import java.util.Date;
 import java.time.LocalDate;
 
+import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
+
 public class Internacao {
     private String idConsulta;
     private String idQuarto;
@@ -11,21 +13,67 @@ public class Internacao {
     private LocalDate altaPrevista;
     private Date altaEfetiva;
     private String observacoes;
+    private Paciente paciente;
+    private ProfissionalSaude profissional;
+    private Quarto quarto;
 
-    public Internacao(String idConsulta, String idQuarto, Date horario, Date dataEntrada, LocalDate altaPrevista, 
+    public Internacao(String idConsulta, String idQuarto, Date horario, Date dataEntrada, LocalDate altaPrevista,
         Date altaEfetiva, String observacoes
     ){
         this.idConsulta = idConsulta;
         this.idQuarto = idQuarto;
-        this.horario=horario;
+        this.horario = horario;
         this.dataEntrada = dataEntrada;
         this.altaEfetiva = altaEfetiva;
         this.altaPrevista = altaPrevista;
         this.observacoes = observacoes;
-
     }
+
+    public Internacao(Paciente paciente, ProfissionalSaude profissional, Quarto quarto, Date dataEntrada, LocalDate altaPrevista, String observacoes) {
+        if (paciente == null || profissional == null || quarto == null) {
+            throw new IllegalArgumentException("Paciente, profissional e quarto não podem ser nulos");
+        }
+        if (!quarto.VerificarDisponibilidade()) {
+            throw new IllegalStateException("Quarto " + quarto.getNumero() + " não está disponível");
+        }
+        this.paciente = paciente;
+        this.profissional = profissional;
+        this.quarto = quarto;
+        this.idQuarto = quarto.getNumero();
+        this.dataEntrada = dataEntrada;
+        this.altaPrevista = altaPrevista;
+        this.observacoes = observacoes;
+        quarto.assignarPacientes(1);
+    }
+
+    public void darAlta(Date altaEfetiva) {
+        this.altaEfetiva = altaEfetiva;
+        if (quarto != null) {
+            quarto.liberarPacientes(1);
+        }
+    }
+
     public String buscarObservacao(){
         return getObservacoes();
+    }
+
+    public Paciente getPaciente() {
+        return paciente;
+    }
+    public void setPaciente(Paciente paciente) {
+        this.paciente = paciente;
+    }
+    public ProfissionalSaude getProfissional() {
+        return profissional;
+    }
+    public void setProfissional(ProfissionalSaude profissional) {
+        this.profissional = profissional;
+    }
+    public Quarto getQuarto() {
+        return quarto;
+    }
+    public void setQuarto(Quarto quarto) {
+        this.quarto = quarto;
     }
 
     public String getIdConsulta() {
@@ -70,9 +118,4 @@ public class Internacao {
     public void setObservacoes(String observacoes) {
         this.observacoes = observacoes;
     }
-
-
-
-
-
 }

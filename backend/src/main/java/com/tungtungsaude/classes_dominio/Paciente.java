@@ -1,101 +1,114 @@
 package main.java.com.tungtungsaude.classes_dominio;
 
-import java.util.Scanner;
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.ArrayList;
-import java.util.Date;
-import java.text.SimpleDateFormat;
-import java.text.ParseException;
+import java.util.List;
+import java.util.Objects;
 
+import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 public class Paciente {
 
     private String idPaciente;
-    private String idAcompanhante;
     private String cpf;
     private String nome;
-    private Date dataNascimento;
+    private LocalDate dataNascimento;
     private String telefone;
-    private ArrayList<String> telefoneOutro;
+    private List<String> telefoneOutro;
     private String endereco;
     private String email;
-    private Historico historico;
-    public boolean isDisponibilidade() {
-        return disponibilidade;
-    }
-
-    public void setDisponibilidade(boolean disponibilidade) {
-        this.disponibilidade = disponibilidade;
-    }
-
+    private String idAcompanhante;
     private String acompanhanteNome;
-    private boolean disponibilidade;
+    private Historico historico;
+
     public Paciente() {
         this.telefoneOutro = new ArrayList<>();
-        this.disponibilidade = true;
+        this.historico = new Historico();
     }
 
-    public void cadastrar() {
+    public Paciente(String idPaciente, String cpf, String nome, LocalDate dataNascimento, String telefone, String endereco, String email) {
+        this();
+        this.idPaciente = idPaciente;
+        setCpf(cpf);
+        setNome(nome);
+        setDataNascimento(dataNascimento);
+        this.telefone = telefone;
+        this.endereco = endereco;
+        setEmail(email);
+    }
 
-        Scanner input = new Scanner(System.in);
+    public Paciente(String idPaciente, String cpf, String nome, LocalDate dataNascimento, String telefone, String endereco, String email, String idAcompanhante, String acompanhanteNome) {
+        this(idPaciente, cpf, nome, dataNascimento, telefone, endereco, email);
+        this.idAcompanhante = idAcompanhante;
+        this.acompanhanteNome = acompanhanteNome;
+    }
 
-        System.out.println("BEM VINDO AO CADASTRO DE PACIENTE");
-
-        System.out.println("DIGITE O ID DO PACIENTE");
-        this.idPaciente = input.nextLine();
-
-        System.out.println("DIGITE O ID DO ACOMPANHANTE");
-        this.idAcompanhante = input.nextLine();
-
-        System.out.println("DIGITE O CPF DO PACIENTE");
-        this.cpf = input.nextLine();
-
-        System.out.println("DIGITE O NOME DO PACIENTE");
-        this.nome = input.nextLine();
-
-        System.out.println("DIGITE A DATA DE NASCIMENTO (DD/MM/AAAA)");
-        String dataTexto = input.nextLine();
-
-        try {
-            SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
-            formato.setLenient(false);
-            this.dataNascimento = formato.parse(dataTexto);
-
-        } catch (ParseException e) {
-            System.out.println("Data inválida!");
-            input.close();
-            return;
+    private static String exigirTexto(String valor, String campo) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(campo + " não pode ser vazio");
         }
+        return valor.trim();
+    }
 
-        System.out.println("DIGITE O TELEFONE PRINCIPAL");
-        this.telefone = input.nextLine();
+    private static String validarCpf(String cpf) {
+        String limpo = exigirTexto(cpf, "CPF");
+        String digitos = limpo.replaceAll("\\D", "");
+        if (digitos.length() != 11) {
+            throw new IllegalArgumentException("CPF inválido: deve ter 11 dígitos");
+        }
+        return limpo;
+    }
 
-        this.telefoneOutro.clear();
+    public int getIdade() {
+        if (dataNascimento == null) {
+            return -1;
+        }
+        return Period.between(dataNascimento, LocalDate.now()).getYears();
+    }
 
-        String resposta;
+    public void adicionarTelefoneOutro(String telefone) {
+        if (telefone != null && !telefone.isBlank()) {
+            telefoneOutro.add(telefone.trim());
+        }
+    }
 
-        do {
-            System.out.println("DESEJA CADASTRAR OUTRO TELEFONE? (S/N)");
-            resposta = input.nextLine();
+    public void adicionarConsulta(Consulta consulta) {
+        if (historico == null) {
+            historico = new Historico();
+        }
+        historico.adicionarConsulta(consulta);
+    }
 
-            if (resposta.equalsIgnoreCase("S")) {
-                System.out.println("DIGITE O TELEFONE ADICIONAL");
-                this.telefoneOutro.add(input.nextLine());
-            }
+    public void adicionarInternacao(Internacao internacao) {
+        if (historico == null) {
+            historico = new Historico();
+        }
+        historico.adicionarInternacao(internacao);
+    }
 
-        } while (resposta.equalsIgnoreCase("S"));
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Paciente outro = (Paciente) o;
+        if (idPaciente != null && !idPaciente.isBlank()
+                && outro.idPaciente != null && !outro.idPaciente.isBlank()) {
+            return idPaciente.equals(outro.idPaciente);
+        }
+        return cpf != null && cpf.equals(outro.cpf);
+    }
 
-        System.out.println("DIGITE O ENDEREÇO");
-        this.endereco = input.nextLine();
+    @Override
+    public int hashCode() {
+        if (idPaciente != null && !idPaciente.isBlank()) {
+            return Objects.hash(idPaciente);
+        }
+        return Objects.hash(cpf);
+    }
 
-        System.out.println("DIGITE O EMAIL");
-        this.email = input.nextLine();
-
-        System.out.println("DIGITE O NOME DO ACOMPANHANTE");
-        this.acompanhanteNome = input.nextLine();
-
-        this.historico = new Historico();
-
-        System.out.println("CADASTRO REALIZADO COM SUCESSO!");
-        input.close();
+    @Override
+    public String toString() {
+        return "Paciente{id='" + idPaciente + "', nome='" + nome + "', cpf='" + cpf + "'}";
     }
 
     public String getIdPaciente() {
@@ -119,7 +132,7 @@ public class Paciente {
     }
 
     public void setCpf(String cpf) {
-        this.cpf = cpf;
+        this.cpf = validarCpf(cpf);
     }
 
     public String getNome() {
@@ -127,14 +140,20 @@ public class Paciente {
     }
 
     public void setNome(String nome) {
-        this.nome = nome;
+        this.nome = exigirTexto(nome, "Nome");
     }
 
-    public Date getDataNascimento() {
+    public LocalDate getDataNascimento() {
         return dataNascimento;
     }
 
-    public void setDataNascimento(Date dataNascimento) {
+    public void setDataNascimento(LocalDate dataNascimento) {
+        if (dataNascimento == null) {
+            throw new IllegalArgumentException("Data de nascimento não pode ser nula");
+        }
+        if (dataNascimento.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Data de nascimento não pode estar no futuro");
+        }
         this.dataNascimento = dataNascimento;
     }
 
@@ -146,12 +165,12 @@ public class Paciente {
         this.telefone = telefone;
     }
 
-    public ArrayList<String> getTelefoneOutro() {
-        return telefoneOutro;
+    public List<String> getTelefoneOutro() {
+        return new ArrayList<>(telefoneOutro);
     }
 
-    public void setTelefoneOutro(ArrayList<String> telefoneOutro) {
-        this.telefoneOutro = telefoneOutro;
+    public void setTelefoneOutro(List<String> telefoneOutro) {
+        this.telefoneOutro = telefoneOutro == null ? new ArrayList<>() : new ArrayList<>(telefoneOutro);
     }
 
     public String getEndereco() {
@@ -167,7 +186,10 @@ public class Paciente {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        if (email != null && !email.isBlank() && !email.contains("@")) {
+            throw new IllegalArgumentException("E-mail inválido");
+        }
+        this.email = email == null ? null : email.trim();
     }
 
     public Historico getHistorico() {
@@ -185,5 +207,4 @@ public class Paciente {
     public void setAcompanhanteNome(String acompanhanteNome) {
         this.acompanhanteNome = acompanhanteNome;
     }
-    
 }
