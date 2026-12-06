@@ -1,6 +1,11 @@
-package main.java.com.tungtungsaude.classes_dominio;
+package main.java.com.tungtungsaude.classes_dominio.superClasses;
 
 import java.util.Date;
+import main.java.com.tungtungsaude.classes_dominio.Enum.SituacaoConsulta;
+import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
+import main.java.com.tungtungsaude.classes_dominio.Paciente;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
 
 public abstract class Consulta{
     private Date dataConsulta;

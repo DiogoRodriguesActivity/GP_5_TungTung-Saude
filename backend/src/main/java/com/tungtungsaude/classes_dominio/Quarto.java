@@ -1,5 +1,7 @@
 package main.java.com.tungtungsaude.classes_dominio;
 
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.QuartoCheioException;
+
 public class Quarto {
     private String numero;
     private String andar;
@@ -11,13 +13,13 @@ public class Quarto {
     public Quarto(String numero, String andar, int capacidadeMaxima){
 
     }
-    public void assignarPacientes(int quantidadePacientes) throws QuartoCheioExcpetion{
+    public void assignarPacientes(int quantidadePacientes) throws QuartoCheioException{
         if(capacidadeAtual + quantidadePacientes < capacidadeMaxima){
             this.capacidadeAtual = capacidadeAtual+quantidadePacientes;
             System.out.println("Pacientes Assignados com sucesso");
         }
         else{
-            throw new QuartoCheioExcpetion("Quarto não comporta essa quantidade de pacientes");
+            throw new QuartoCheioException("Quarto não comporta essa quantidade de pacientes");
         }
     }
 

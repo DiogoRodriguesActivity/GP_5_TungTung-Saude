@@ -1,13 +1,20 @@
-package main.java.com.tungtungsaude.classes_dominio;
+package main.java.com.tungtungsaude.classes_dominio.subClasses;
 import java.util.Date;
 
+import main.java.com.tungtungsaude.classes_dominio.Enum.Prioridade;
+import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
+import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
+import main.java.com.tungtungsaude.classes_dominio.Paciente;
+import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
 
 public class AtendimentoEmergencia extends Consulta{
     private Prioridade prioridade;
 
     public AtendimentoEmergencia(Date dataConsulta, Date horario,String motivo,ProfissionalSaude profissional,Paciente paciente,Especialidade especialidade,Prioridade prioridade){
         super(dataConsulta,horario, motivo, profissional, paciente, especialidade);
-        prioridade = this.prioridade;
+        this.prioridade=prioridade;
         
     }
         public void assignarProfissional(ProfissionalSaude profissional) throws ProfissionalIndisponivelException, ProfissionalInelegivelException{

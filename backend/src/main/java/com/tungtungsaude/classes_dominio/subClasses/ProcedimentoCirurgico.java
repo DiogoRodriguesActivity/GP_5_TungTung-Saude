@@ -1,7 +1,13 @@
-package main.java.com.tungtungsaude.classes_dominio;
+package main.java.com.tungtungsaude.classes_dominio.subClasses;
 
 import java.time.LocalDateTime;
 
+import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
+import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
+import main.java.com.tungtungsaude.classes_dominio.Enum.StatusCirurgico;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
+import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 public class ProcedimentoCirurgico extends Consulta {
     private Especialidade tipoCirurgico;
     private String observacaoPreCirurgia;

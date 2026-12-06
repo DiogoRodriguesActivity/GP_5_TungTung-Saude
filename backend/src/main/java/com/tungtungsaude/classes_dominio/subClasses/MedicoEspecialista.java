@@ -1,4 +1,6 @@
-package main.java.com.tungtungsaude.classes_dominio;
+package main.java.com.tungtungsaude.classes_dominio.subClasses;
+
+import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 
 public class MedicoEspecialista extends ProfissionalSaude {
 

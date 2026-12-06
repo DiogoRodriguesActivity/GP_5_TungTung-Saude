@@ -1,6 +1,11 @@
-package main.java.com.tungtungsaude.classes_dominio;
+package main.java.com.tungtungsaude.classes_dominio.superClasses;
 
 import java.util.ArrayList;
+
+import main.java.com.tungtungsaude.classes_dominio.Paciente;
+import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
 public abstract class ProfissionalSaude {
     private String registroProfissional;
     private String nome;

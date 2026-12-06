@@ -1,6 +1,8 @@
 package main.java.com.tungtungsaude.classes_dominio;
 
 import java.util.ArrayList;
+
+import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 public class Historico {
     private String idHistorico;
     private String observacoes;

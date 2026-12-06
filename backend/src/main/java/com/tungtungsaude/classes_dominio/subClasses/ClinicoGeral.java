@@ -1,4 +1,10 @@
-package main.java.com.tungtungsaude.classes_dominio;
+package main.java.com.tungtungsaude.classes_dominio.subClasses;
+
+import main.java.com.tungtungsaude.classes_dominio.Paciente;
+import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
+import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
+import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 
 public class ClinicoGeral extends ProfissionalSaude {
 
