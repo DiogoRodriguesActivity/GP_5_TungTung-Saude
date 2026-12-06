@@ -25,6 +25,7 @@ import main.java.com.tungtungsaude.classes_dominio.Enum.StatusCirurgico;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.AtendimentoIndisponivelException;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
+import main.java.com.tungtungsaude.classes_dominio.SalaCirurgica;
 import main.java.com.tungtungsaude.classes_dominio.subClasses.Cirurgiao;
 import main.java.com.tungtungsaude.classes_dominio.subClasses.ClinicoGeral;
 import main.java.com.tungtungsaude.classes_dominio.subClasses.ConsultaEspecializada;
@@ -91,8 +92,6 @@ public class ConsultaServiceTest {
         assertNotNull(service.agendar(cirurgia));
         verify(repository).save(cirurgia);
     }
-
-    // ---------- Conflito de horário ----------
 
     @Test
     public void profissionalComDoisAtendimentosNoMesmoHorario() {
@@ -165,6 +164,43 @@ public class ConsultaServiceTest {
         assertThrows(ProfissionalIncompativelException.class,
                 () -> service.agendar(cirurgia));
         verify(repository, never()).save(any());
+    }
+
+    // ---------- Sala cirúrgica ----------
+
+    private ProcedimentoCirurgico criarCirurgiaComSala(
+            LocalDateTime data, SalaCirurgica sala) {
+        Cirurgiao cirurgiao = new Cirurgiao("CRM-2", "Dra. Ana", "31988888888", "ana@hospital.com");
+        ProcedimentoCirurgico cirurgia = new ProcedimentoCirurgico(
+                data, "Apendicectomia", cirurgiao, criarPaciente("p1"),
+                Especialidade.CIRURGIA_GERAL, Especialidade.CIRURGIA_GERAL,
+                "Jejum de 8h", data, StatusCirurgico.AGENDADO);
+        cirurgia.setSalaCirurgica(sala);
+        return cirurgia;
+    }
+
+    @Test
+    public void salaCirurgicaOcupadaNoMesmoPeriodo() {
+        LocalDateTime data = LocalDateTime.of(2026, 12, 10, 10, 0);
+        ProcedimentoCirurgico cirurgia =
+                criarCirurgiaComSala(data, new SalaCirurgica("Sala 1"));
+        when(repository.existsConflitoSalaCirurgica(any(), any(), any(), any()))
+                .thenReturn(true);
+
+        assertThrows(AtendimentoIndisponivelException.class,
+                () -> service.agendar(cirurgia));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    public void cirurgiaSemSalaInformadaSegueNormal() {
+        LocalDateTime data = LocalDateTime.of(2026, 12, 10, 10, 0);
+        ProcedimentoCirurgico cirurgia = criarCirurgiaComSala(data, null);
+        when(repository.save(any(Consulta.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        assertNotNull(service.agendar(cirurgia));
+        verify(repository, never()).existsConflitoSalaCirurgica(any(), any(), any(), any());
     }
 
     // ---------- Validação básica ----------
