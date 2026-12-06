@@ -7,7 +7,6 @@ C:\Users\Kauã\Documents\projetos\tung-tung-saude\GP_5_TungTung-Saude\backend\sr
 C:\Users\Kauã\Documents\projetos\tung-tung-saude\GP_5_TungTung-Saude\backend\src\main\java\com\tungtungsaude\classes_dominio\Enum\StatusCirurgico.java
 C:\Users\Kauã\Documents\projetos\tung-tung-saude\GP_5_TungTung-Saude\backend\src\main\java\com\tungtungsaude\classes_dominio\Exceptions\AtendimentoIndisponivelException.java
 C:\Users\Kauã\Documents\projetos\tung-tung-saude\GP_5_TungTung-Saude\backend\src\main\java\com\tungtungsaude\classes_dominio\Exceptions\ProfissionalIncompativelException.java
-C:\Users\Kauã\Documents\projetos\tung-tung-saude\GP_5_TungTung-Saude\backend\src\main\java\com\tungtungsaude\classes_dominio\Exceptions\ProfissionalIndisponivelException.java
 C:\Users\Kauã\Documents\projetos\tung-tung-saude\GP_5_TungTung-Saude\backend\src\main\java\com\tungtungsaude\classes_dominio\Exceptions\QuartoSemVagasException.java
 C:\Users\Kauã\Documents\projetos\tung-tung-saude\GP_5_TungTung-Saude\backend\src\main\java\com\tungtungsaude\classes_dominio\GerenciadorInternacoes.java
 C:\Users\Kauã\Documents\projetos\tung-tung-saude\GP_5_TungTung-Saude\backend\src\main\java\com\tungtungsaude\classes_dominio\Historico.java

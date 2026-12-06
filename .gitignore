@@ -1,0 +1,20 @@
+# Maven
+**/target/
+
+# Java
+*.class
+*.jar
+*.war
+
+# Banco
+*.db
+data/
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# Sistema operacional
+.DS_Store
+Thumbs.db

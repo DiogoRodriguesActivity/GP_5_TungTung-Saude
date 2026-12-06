@@ -5,7 +5,6 @@ main\java\com\tungtungsaude\service\ProfissionalService.class
 main\java\com\tungtungsaude\classes_dominio\Enum\StatusCirurgico.class
 main\java\com\tungtungsaude\classes_dominio\subClasses\MedicoEspecialista.class
 main\java\com\tungtungsaude\classes_dominio\Enum\Especialidade.class
-main\java\com\tungtungsaude\classes_dominio\Exceptions\ProfissionalIndisponivelException.class
 main\java\com\tungtungsaude\classes_dominio\subClasses\ConsultaEspecializada.class
 main\java\com\tungtungsaude\classes_dominio\subClasses\ProcedimentoCirurgico$1.class
 main\java\com\tungtungsaude\classes_dominio\Paciente.class
