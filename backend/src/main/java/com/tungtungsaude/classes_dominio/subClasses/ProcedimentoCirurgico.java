@@ -10,10 +10,10 @@ import java.time.LocalDateTime;
 import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 import main.java.com.tungtungsaude.classes_dominio.Enum.StatusCirurgico;
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.AtendimentoIndisponivelException;
 @Entity
 @DiscriminatorValue("CIRURGICO")
 public class ProcedimentoCirurgico extends Consulta {
@@ -161,7 +161,7 @@ public class ProcedimentoCirurgico extends Consulta {
     }
 
     @Override
-    public void assignarProfissional(ProfissionalSaude profissional) throws ProfissionalIndisponivelException, ProfissionalInelegivelException{
+    public void assignarProfissional(ProfissionalSaude profissional) throws AtendimentoIndisponivelException, ProfissionalIncompativelException{
         if(profissional.getDisponibilidade()){
             if(profissional instanceof Cirurgiao){
                 this.setProfissional(profissional);
@@ -169,11 +169,11 @@ public class ProcedimentoCirurgico extends Consulta {
                 System.out.println("Profissional adicionado com sucesso");
             }
             else{
-                throw new ProfissionalInelegivelException("Esse profissional não é um cirurgião");
+                throw new ProfissionalIncompativelException("Esse profissional não é um cirurgião");
             }
         }
         else{
-            throw new ProfissionalIndisponivelException("Esse profissional não está disponível");
+            throw new AtendimentoIndisponivelException("Esse profissional não está disponível");
         }
     }
 }

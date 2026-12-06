@@ -10,8 +10,8 @@ import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
 import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.AtendimentoIndisponivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
 import java.time.LocalDateTime;
 @Entity
 @DiscriminatorValue("EMERGENCIA")
@@ -38,18 +38,18 @@ public class AtendimentoEmergencia extends Consulta{
         return getStatus() == SituacaoConsulta.CONCLUIDA;
     }
 
-    public void assignarProfissional(ProfissionalSaude profissional) throws ProfissionalIndisponivelException, ProfissionalInelegivelException{
+    public void assignarProfissional(ProfissionalSaude profissional) throws AtendimentoIndisponivelException, ProfissionalIncompativelException{
         if(profissional.VerificarDisponibilidade()){
             if(profissional.getEspecialidades().contains(this.getEspecialidade())){
                 this.setProfissional(profissional);
                 profissional.setDisponibilidade(false);
             }
             else{
-                throw new ProfissionalInelegivelException("Esse profissional não possui a especialidade necessaria");
+                throw new ProfissionalIncompativelException("Esse profissional não possui a especialidade necessaria");
             }
         }
         else{
-            throw new ProfissionalIndisponivelException ("Profissional não disponível");
+            throw new AtendimentoIndisponivelException ("Profissional não disponível");
         }
     }
 

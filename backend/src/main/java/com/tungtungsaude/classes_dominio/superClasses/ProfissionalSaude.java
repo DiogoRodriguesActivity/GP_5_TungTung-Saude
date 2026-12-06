@@ -18,8 +18,7 @@ import jakarta.persistence.Table;
 
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
 import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
 @Entity
 @Table(name = "profissionais")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -61,26 +60,26 @@ public abstract class ProfissionalSaude {
     public ArrayList<Especialidade> getEspecialidades(){
         return atuacoes;
     }
-    public void internarPaciente(Consulta consulta, Paciente paciente) throws ProfissionalInelegivelException{
+    public void internarPaciente(Consulta consulta, Paciente paciente) throws ProfissionalIncompativelException{
         
         if(this == consulta.getProfissional()){
             if(paciente == consulta.getPaciente()){
 
             }
             else{
-                throw new ProfissionalInelegivelException("Esse profissional não consulta esse paciente");
+                throw new ProfissionalIncompativelException("Esse profissional não consulta esse paciente");
             }
         }
         else{
-            throw new ProfissionalIndisponivelException("Esse profissional não está assignado a esta consulta");
+            throw new ProfissionalIncompativelException("Esse profissional não está assignado a esta consulta");
         }
     }
-    public void adicionarObservacao(Consulta consulta, String observacao) throws ProfissionalIndisponivelException{
+    public void adicionarObservacao(Consulta consulta, String observacao) throws ProfissionalIncompativelException{
         if(this == consulta.getProfissional()){
             consulta.adicionarObservacoes(observacao);
         }
         else{
-            throw new ProfissionalIndisponivelException("Esse profissional não está assignado a esta consulta");
+            throw new ProfissionalIncompativelException("Esse profissional não está assignado a esta consulta");
         }
     }
     public boolean VerificarDisponibilidade(){

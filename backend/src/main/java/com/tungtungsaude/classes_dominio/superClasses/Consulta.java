@@ -2,8 +2,8 @@ package main.java.com.tungtungsaude.classes_dominio.superClasses;
 import main.java.com.tungtungsaude.classes_dominio.Enum.SituacaoConsulta;
 import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
-import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.AtendimentoIndisponivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -128,7 +128,7 @@ public abstract class Consulta{
         this.observacoes = observacoes;
     }
 
-    public abstract void assignarProfissional(ProfissionalSaude profissional) throws ProfissionalInelegivelException, ProfissionalIndisponivelException;
+    public abstract void assignarProfissional(ProfissionalSaude profissional) throws ProfissionalIncompativelException, AtendimentoIndisponivelException;
 
     public void agendarConsulta(LocalDateTime dataConsulta){
         if (isFinalizada()) {
