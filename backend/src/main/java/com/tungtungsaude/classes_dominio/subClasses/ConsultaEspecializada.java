@@ -1,25 +1,18 @@
 package main.java.com.tungtungsaude.classes_dominio.subClasses;
 
-import java.util.Date;
-
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
 import main.java.com.tungtungsaude.classes_dominio.Paciente;
 import main.java.com.tungtungsaude.classes_dominio.Enum.Especialidade;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIndisponivelException;
 import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalInelegivelException;
-
+import java.time.LocalDateTime;
 public class ConsultaEspecializada extends Consulta{
     
 
 
-    // public void buscarEspecialista()
-
-    public ConsultaEspecializada(Date dataConsulta, Date horario,String motivo,ProfissionalSaude profissional,Paciente paciente,Especialidade especialidade){
-        super(dataConsulta,horario,motivo,profissional,paciente,especialidade);
-    }
-    public ConsultaEspecializada(){
-        super();
+    public ConsultaEspecializada(LocalDateTime dataConsulta,String motivo,ProfissionalSaude profissional,Paciente paciente,Especialidade especialidade){
+        super(dataConsulta,motivo,profissional,paciente,especialidade);
     }
 @Override
 

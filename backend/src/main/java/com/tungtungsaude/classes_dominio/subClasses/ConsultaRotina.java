@@ -1,6 +1,6 @@
 package main.java.com.tungtungsaude.classes_dominio.subClasses;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 import main.java.com.tungtungsaude.classes_dominio.superClasses.Consulta;
 import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaude;
@@ -12,8 +12,8 @@ import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIneleg
 public class ConsultaRotina extends Consulta{
 
 
-    public ConsultaRotina(Date dataConsulta, Date horario,String motivo,ProfissionalSaude profissional,Paciente paciente,Especialidade especialidade){
-    super(dataConsulta,horario,motivo,profissional,paciente,especialidade);
+    public ConsultaRotina(LocalDateTime dataConsulta,String motivo,ProfissionalSaude profissional,Paciente paciente,Especialidade especialidade){
+    super(dataConsulta,motivo,profissional,paciente,especialidade);
     }
 
     @Override 
