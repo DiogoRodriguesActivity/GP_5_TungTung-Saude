@@ -1,7 +1,6 @@
 export function criarLinhaProfissional(p) {
   const tr = document.createElement('tr');
 
-  // Coluna 1: Nome com avatar
   const tdNome = document.createElement('td');
   tdNome.classList.add('app-table__primary');
 
@@ -27,15 +26,12 @@ export function criarLinhaProfissional(p) {
 
   tdNome.appendChild(wrap);
 
-  // Coluna 2: Especialidade
   const tdEspecialidade = document.createElement('td');
   tdEspecialidade.textContent = p.especialidade ?? '-';
 
-  // Coluna 3: CRM
   const tdCrm = document.createElement('td');
   tdCrm.textContent = p.crm ?? '-';
 
-  // Coluna 4: Ações
   const tdAcoes = document.createElement('td');
   tdAcoes.classList.add('app-table__actions');
 

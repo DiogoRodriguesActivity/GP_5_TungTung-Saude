@@ -6,6 +6,10 @@
 *.jar
 *.war
 
+# Banco
+*.db
+data/
+
 # IDEs
 .vscode/
 .idea/
