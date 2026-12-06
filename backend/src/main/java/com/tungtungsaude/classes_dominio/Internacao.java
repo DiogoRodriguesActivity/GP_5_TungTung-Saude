@@ -18,6 +18,7 @@ import main.java.com.tungtungsaude.classes_dominio.superClasses.ProfissionalSaud
 public class Internacao {
     @Id
     private String idInternacao;
+    private String idPaciente;
     private String idConsulta;
     private String idQuarto;
     private Date horario;
@@ -41,7 +42,7 @@ public class Internacao {
 
     public Internacao(String idConsulta, String idQuarto, Date horario, Date dataEntrada, LocalDate altaPrevista,
         Date altaEfetiva, String observacoes
-    ){
+    ) {
         this.idInternacao = UUID.randomUUID().toString();
         this.idConsulta = idConsulta;
         this.idQuarto = idQuarto;
@@ -61,6 +62,7 @@ public class Internacao {
             throw new IllegalStateException("Quarto " + quarto.getNumero() + " não está disponível");
         }
         this.paciente = paciente;
+        this.idPaciente = paciente.getIdPaciente();
         this.profissional = profissional;
         this.quarto = quarto;
         this.idQuarto = quarto.getNumero();
@@ -70,11 +72,37 @@ public class Internacao {
         quarto.assignarPacientes(1);
     }
 
+    public Internacao(String idPaciente, String idConsulta, String idQuarto, LocalDate altaPrevista,
+        String observacoes
+    ) {
+        Date agora = new Date();
+        this.idInternacao = UUID.randomUUID().toString();
+        this.idPaciente = idPaciente;
+        this.idConsulta = idConsulta;
+        this.idQuarto = idQuarto;
+        this.horario = agora;
+        this.dataEntrada = agora;
+        this.altaPrevista = altaPrevista;
+        this.altaEfetiva = null;
+        this.observacoes = observacoes;
+    }
+
     public void darAlta(Date altaEfetiva) {
         this.altaEfetiva = altaEfetiva;
         if (quarto != null) {
             quarto.liberarPacientes(1);
         }
+    }
+
+    public void registrarAlta() {
+        if (altaEfetiva != null) {
+            throw new IllegalStateException("Essa internação já recebeu alta");
+        }
+        this.altaEfetiva = new Date();
+    }
+
+    public boolean estaAtiva() {
+        return altaEfetiva == null;
     }
 
     public String getIdInternacao() {
@@ -83,8 +111,15 @@ public class Internacao {
     public void setIdInternacao(String idInternacao) {
         this.idInternacao = idInternacao;
     }
-    public String buscarObservacao(){
+    public String buscarObservacao() {
         return getObservacoes();
+    }
+
+    public String getIdPaciente() {
+        return idPaciente;
+    }
+    public void setIdPaciente(String idPaciente) {
+        this.idPaciente = idPaciente;
     }
 
     public Paciente getPaciente() {
@@ -92,6 +127,9 @@ public class Internacao {
     }
     public void setPaciente(Paciente paciente) {
         this.paciente = paciente;
+        if (paciente != null && paciente.getIdPaciente() != null) {
+            this.idPaciente = paciente.getIdPaciente();
+        }
     }
     public ProfissionalSaude getProfissional() {
         return profissional;

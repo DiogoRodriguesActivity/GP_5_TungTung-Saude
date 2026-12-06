@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: classes_dominio.GerenciadorInternacoesTest
+-------------------------------------------------------------------------------
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.145 s -- in classes_dominio.GerenciadorInternacoesTest
