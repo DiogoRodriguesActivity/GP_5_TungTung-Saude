@@ -1,19 +1,12 @@
-import { requisicaoApi, configurarFormularioApi, conectarAcoesTabela, configurarBuscaTabela } from '../api.js';
+import { requisicaoApi, configurarBuscaTabela } from '../api.js';
 import { criarLinhaQuarto } from '../componentes/linha-quarto.js';
 
 const recurso = 'quartos';
 const painel = document.querySelector('[data-type="lista-quartos"]');
-const form = document.querySelector('form[aria-label="Formulário de quarto"]');
 let quartos = [];
 configurarBuscaTabela(painel);
-
-const formulario = configurarFormularioApi(form, recurso, {
-    number: { api: 'numeroIdentificacao' },
-    floor: { api: 'andar' },
-    capacity: { api: 'capacidadeMaxima' }
-}, carregar, {
-    dadosExtras: (_form, quarto) => ({ capacidadeAtual: quarto?.capacidadeAtual ?? 0 })
-});
+document.querySelector('form[aria-label="Formulário de quarto"]')?.closest('section')?.remove();
+document.querySelector('.app-heading a[href="#cadastro"]')?.remove();
 
 function renderizar() {
     painel.querySelector('.app-table-wrap')?.remove();
@@ -26,12 +19,13 @@ function renderizar() {
     const tabela = document.createElement('table');
     tabela.className = 'app-table';
     tabela.innerHTML = `
-        <thead><tr><th>Número</th><th>Andar</th><th>Capacidade</th><th>Situação</th><th class="app-table__actions">Ações</th></tr></thead>
+        <thead><tr><th>Número</th><th>Andar</th><th>Capacidade</th><th>Situação</th></tr></thead>
         <tbody></tbody>`;
     const tbody = tabela.querySelector('tbody');
     quartos.forEach(quarto => {
         const linha = criarLinhaQuarto(quarto);
         linha.dataset.id = quarto.id;
+        linha.querySelector('.app-table__actions')?.remove();
         tbody.appendChild(linha);
     });
     wrap.appendChild(tabela);
@@ -44,7 +38,6 @@ async function carregar() {
     renderizar();
 }
 
-conectarAcoesTabela(painel, recurso, formulario, () => quartos, carregar);
 carregar().catch(erro => {
     painel.querySelector('.app-empty').hidden = false;
     painel.querySelector('.app-empty strong').textContent = 'Não foi possível carregar os quartos';

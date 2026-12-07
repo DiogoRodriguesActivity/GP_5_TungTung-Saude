@@ -6,7 +6,7 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -15,6 +15,9 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.servlet.http.HttpServletRequest;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.AtendimentoIndisponivelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.ProfissionalIncompativelException;
+import main.java.com.tungtungsaude.classes_dominio.Exceptions.QuartoSemVagasException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -41,10 +44,21 @@ public class ApiExceptionHandler {
                 "O corpo da requisição está ausente ou contém JSON inválido.", requisicao);
     }
 
-    @ExceptionHandler(DuplicateKeyException.class)
+    @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> tratarDuplicidade(
-            DuplicateKeyException erro, HttpServletRequest requisicao) {
+            DataIntegrityViolationException erro, HttpServletRequest requisicao) {
         return resposta(HttpStatus.CONFLICT, "Conflito", "Já existe um registro com esses dados.", requisicao);
+    }
+
+    @ExceptionHandler({
+            IllegalStateException.class,
+            AtendimentoIndisponivelException.class,
+            ProfissionalIncompativelException.class,
+            QuartoSemVagasException.class
+    })
+    public ResponseEntity<Map<String, Object>> tratarConflitoDeDominio(
+            RuntimeException erro, HttpServletRequest requisicao) {
+        return resposta(HttpStatus.CONFLICT, "Conflito", erro.getMessage(), requisicao);
     }
 
     @ExceptionHandler(Exception.class)
