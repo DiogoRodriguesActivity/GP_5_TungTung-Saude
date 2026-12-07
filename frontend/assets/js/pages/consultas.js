@@ -1,109 +1,92 @@
-const CAMINHO_JSON = '../assets/js/dados.json';
+import { requisicaoApi, configurarFormularioApi, conectarAcoesTabela, configurarBuscaTabela, preencherSelect, formatarDataFormulario } from '../api.js';
 
-function pesquisarConsulta(consultaId, dados) {
-    const consulta = dados.consultas.find(c => c.id === consultaId);
-    if (!consulta) return null;
+const recurso = 'consultas';
+const painel = document.querySelector('[data-type="lista-consultas"]');
+const form = document.querySelector('form[aria-label="Formulário de consulta"]');
+let consultas = [];
+let pacientes = [];
+let profissionais = [];
+configurarBuscaTabela(painel);
 
-    const paciente = dados.pacientes.find(p => p.id === consulta.pacienteId);
-    const profissional = dados.profissionais.find(p => p.id === consulta.profissionalId);
+const formulario = configurarFormularioApi(form, recurso, {
+    patient: { api: 'pacienteId' },
+    professional: { api: 'profissionalId' },
+    date: { api: 'data', paraFormulario: formatarDataFormulario },
+    time: { api: 'horario' },
+    reason: { api: 'motivo' },
+    notes: { api: 'observacaoMedica' },
+    status: { api: 'status' }
+}, carregar);
 
-    if (!paciente || !profissional) {
-        console.warn(`Consulta ${consultaId} tem paciente/profissional inválido`);
-        return null;
-    }
-
-    return { consulta, paciente, profissional };
-}
-
-function criarLinhaConsulta(consulta, paciente, profissional) {
-    const tr = document.createElement('tr');
-
-    const tdPaciente = document.createElement('td');
-    tdPaciente.classList.add('app-table__primary');
-    tdPaciente.textContent = paciente.nome;
-
-    const tdProfissional = document.createElement('td');
-    tdProfissional.textContent = profissional.nome;
-
-    const tdData = document.createElement('td');
-    tdData.textContent = consulta.data ?? '-';
-
-    const tdMotivo = document.createElement('td');
-    tdMotivo.textContent = consulta.motivo ?? '-';
-
-    const tdStatus = document.createElement('td');
-    const status = document.createElement('span');
-    status.classList.add('app-status');
-    status.textContent = 'Agendada';
-    tdStatus.appendChild(status);
-
-    const tdAcoes = document.createElement('td');
-    tdAcoes.classList.add('app-table__actions');
-
-    const btnVer = document.createElement('button');
-    btnVer.textContent = 'Ver';
-
-    const btnExcluir = document.createElement('button');
-    btnExcluir.classList.add('app-table__delete');
-    btnExcluir.textContent = 'Excluir';
-
-    tdAcoes.append(btnVer, btnExcluir);
-
-    tr.append(tdPaciente, tdProfissional, tdData, tdMotivo, tdStatus, tdAcoes);
-    return tr;
-}
-
-async function main() {
-    const response = await fetch(CAMINHO_JSON);
-    const dados = await response.json();
-
-    const painel = document.querySelector('[data-type="lista-consultas"]');
-    if (!painel) {
-        console.warn('Painel de consultas não encontrado');
-        return;
-    }
-
+function renderizar() {
+    painel.querySelector('.app-table-wrap')?.remove();
     const empty = painel.querySelector('.app-empty');
-    if (empty) empty.remove();
+    if (empty) empty.hidden = consultas.length > 0;
+    if (consultas.length === 0) return;
 
     const wrap = document.createElement('div');
-    wrap.classList.add('app-table-wrap');
-
+    wrap.className = 'app-table-wrap';
     const tabela = document.createElement('table');
-    tabela.classList.add('app-table');
+    tabela.className = 'app-table';
     tabela.innerHTML = `
-        <thead>
-        <tr>
-            <th>Paciente</th>
-            <th>Profissional</th>
-            <th>Data</th>
-            <th>Motivo</th>
-            <th>Situação</th>
-            <th class="app-table__actions">Ações</th>
-        </tr>
-        </thead>
-        <tbody></tbody>
-    `;
-
+        <thead><tr><th>Paciente</th><th>Profissional</th><th>Data</th><th>Motivo</th><th>Situação</th><th class="app-table__actions">Ações</th></tr></thead>
+        <tbody></tbody>`;
+    const tbody = tabela.querySelector('tbody');
+    consultas.forEach(consulta => {
+        const linha = document.createElement('tr');
+        linha.dataset.id = consulta.id;
+        const paciente = pacientes.find(item => item.id === consulta.pacienteId);
+        const profissional = profissionais.find(item => item.id === consulta.profissionalId);
+        for (const texto of [
+            paciente?.nome ?? '-',
+            profissional?.nome ?? '-',
+            consulta.data ?? '-',
+            consulta.motivo ?? '-',
+            consulta.status ?? '-'
+        ]) {
+            const celula = document.createElement('td');
+            celula.textContent = texto;
+            linha.appendChild(celula);
+        }
+        const acoes = document.createElement('td');
+        acoes.className = 'app-table__actions';
+        acoes.appendChild(criarBotao('Editar', 'editar'));
+        acoes.appendChild(criarBotao('Excluir', 'excluir'));
+        linha.appendChild(acoes);
+        tbody.appendChild(linha);
+    });
     wrap.appendChild(tabela);
     painel.appendChild(wrap);
-
-    const tbody = tabela.querySelector('tbody');
-    let contador = 0;
-
-    dados.consultas.forEach(c => {
-        const resultado = pesquisarConsulta(c.id, dados);
-        if (!resultado) return;
-
-        const { consulta, paciente, profissional } = resultado;
-        tbody.appendChild(criarLinhaConsulta(consulta, paciente, profissional));
-        contador++;
-    });
-
-    const elContador = painel.querySelector('.app-record-count');
-    if (elContador) {
-        elContador.textContent = `${contador} registro(s)`;
-    }
+    painel.querySelector('.app-record-count').textContent = `${consultas.length} registro(s)`;
 }
 
-main();
+function criarBotao(texto, acao) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.textContent = texto;
+    botao.dataset.action = acao;
+    if (acao === 'excluir') botao.className = 'app-table__delete';
+    return botao;
+}
+
+async function carregar() {
+    [consultas, pacientes, profissionais] = await Promise.all([
+        requisicaoApi(recurso),
+        requisicaoApi('pacientes'),
+        requisicaoApi('profissionais')
+    ]);
+    preencherSelect(form.elements.patient, pacientes, 'Selecione um paciente', item => item.nome);
+    preencherSelect(form.elements.professional, profissionais, 'Selecione um profissional', item => item.nome);
+    renderizar();
+}
+
+conectarAcoesTabela(painel, recurso, formulario, () => consultas, carregar);
+carregar().catch(erro => {
+    painel.querySelector('.app-empty').hidden = false;
+    painel.querySelector('.app-empty strong').textContent = 'Não foi possível carregar as consultas';
+    painel.querySelector('.app-record-count').textContent = 'Falha ao consultar a API';
+    painel.prepend(Object.assign(document.createElement('p'), {
+        className: 'app-api-message',
+        textContent: erro.message
+    }));
+});

@@ -34,10 +34,14 @@ export function criarLinhaPaciente(p) {
 
     const btnEditar = document.createElement('button');
     btnEditar.textContent = 'Editar';
+    btnEditar.type = 'button';
+    btnEditar.dataset.action = 'editar';
 
     const btnExcluir = document.createElement('button');
     btnExcluir.classList.add('app-table__delete');
     btnExcluir.textContent = 'Excluir';
+    btnExcluir.type = 'button';
+    btnExcluir.dataset.action = 'excluir';
 
     tdAcoes.append(btnEditar, btnExcluir);
 
@@ -48,14 +52,13 @@ export function criarLinhaPaciente(p) {
 function calcularIdade(dataNascimento) {
     if (!dataNascimento) return '-';
 
-    const partes = dataNascimento.split('/');
-    if (partes.length !== 3) return '-';
-
-    const dia = parseInt(partes[0], 10);
-    const mes = parseInt(partes[1], 10) - 1;
-    const ano = parseInt(partes[2], 10);
-
-    const nascimento = new Date(ano, mes, dia);
+    const nascimento = dataNascimento.includes('/')
+        ? (() => {
+            const [dia, mes, ano] = dataNascimento.split('/');
+            return new Date(Number(ano), Number(mes) - 1, Number(dia));
+        })()
+        : new Date(`${dataNascimento}T00:00:00`);
+    if (Number.isNaN(nascimento.getTime())) return '-';
     const hoje = new Date();
 
     let idade = hoje.getFullYear() - nascimento.getFullYear();

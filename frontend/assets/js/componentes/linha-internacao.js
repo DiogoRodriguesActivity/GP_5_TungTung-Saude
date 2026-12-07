@@ -15,8 +15,19 @@ export function criarLinhaInternacao(internacao, paciente, profissional, quarto)
     tdEntrada.textContent = internacao.dataEntrada ?? '-';
 
     const tdAlta = document.createElement('td');
-    tdAlta.textContent = internacao.dataEfetivaAlta ?? '—';
+    tdAlta.textContent = internacao.dataEfetivaAlta || '—';
 
-    tr.append(tdPaciente, tdProfissional, tdQuarto, tdEntrada, tdAlta);
+    const tdAcoes = document.createElement('td');
+    tdAcoes.classList.add('app-table__actions');
+    for (const [texto, acao] of [['Editar', 'editar'], ['Excluir', 'excluir']]) {
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.textContent = texto;
+        botao.dataset.action = acao;
+        if (acao === 'excluir') botao.classList.add('app-table__delete');
+        tdAcoes.appendChild(botao);
+    }
+
+    tr.append(tdPaciente, tdProfissional, tdQuarto, tdEntrada, tdAlta, tdAcoes);
     return tr;
 }
