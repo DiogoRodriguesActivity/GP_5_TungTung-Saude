@@ -1,211 +1,122 @@
 package main.java.com.tungtungsaude.api;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import main.java.com.tungtungsaude.classes_dominio.Paciente;
+import main.java.com.tungtungsaude.repository.PacienteRepository;
+import main.java.com.tungtungsaude.repository.QuartoRepository;
+
 @RestController
+@RequestMapping("/api")
 public class CrudApiController {
 
-    private static final Set<String> TIPOS = Set.of(
-            "pacientes", "profissionais", "consultas", "internacoes", "quartos");
+    private final PacienteRepository pacientes;
+    private final QuartoRepository quartos;
+    private final ApiResourceMapper mapper;
 
-    private final Map<String, Map<String, Map<String, Object>>> registros = new ConcurrentHashMap<>();
-    private final AtomicInteger sequencia = new AtomicInteger(1);
-
-    public CrudApiController() {
-        TIPOS.forEach(tipo -> registros.put(tipo, new LinkedHashMap<>()));
-        seed();
+    public CrudApiController(
+            PacienteRepository pacientes,
+            QuartoRepository quartos,
+            ApiResourceMapper mapper) {
+        this.pacientes = pacientes;
+        this.quartos = quartos;
+        this.mapper = mapper;
     }
 
-    private void seed() {
-        inserirSemValidacao("pacientes", map("id", "IWK3MFG", "nome", "Julio Cesar",
-                "cpf", "109.284.820-32", "dataNascimento", "02/10/2007",
-                "telefone", "31925122431", "endereco", "Alameda das Alamedas",
-                "acompanhante", ""));
-        inserirSemValidacao("pacientes", map("id", "P1L4KGN", "nome", "Carla Viana",
-                "cpf", "129.261.523-12", "dataNascimento", "10/02/1987",
-                "telefone", "31967125563", "endereco", "Rua das Ruas",
-                "acompanhante", ""));
-
-        inserirSemValidacao("profissionais", map("id", "OI2034R", "nome", "Augusto Silva Santos",
-                "tipo", "MEDICO_ESPECIALISTA", "especialidade", "OTORRINOLARINGOLOGISTA",
-                "crm", "000011", "email", "augusto.silvasantos@gmail.com", "disponibilidade", true));
-        inserirSemValidacao("profissionais", map("id", "OI3023K", "nome", "Josiane Ferreira Cardoso",
-                "tipo", "MEDICO_ESPECIALISTA", "especialidade", "NEUROLOGISTA",
-                "crm", "000021", "email", "josiane.ferreiracardoso@gmail.com", "disponibilidade", true));
-
-        inserirSemValidacao("quartos", map("id", "JAKAOQR", "numeroIdentificacao", "#1023",
-                "andar", "2", "capacidadeMaxima", 10, "capacidadeAtual", 0,
-                "situacaoAtual", "Disponivel"));
-        inserirSemValidacao("quartos", map("id", "IJGIPAT", "numeroIdentificacao", "#3519",
-                "andar", "1", "capacidadeMaxima", 2, "capacidadeAtual", 1,
-                "situacaoAtual", "Ocupado"));
-
-        inserirSemValidacao("consultas", map("id", "O1P4KSDL", "pacienteId", "IWK3MFG",
-                "profissionalId", "OI2034R", "data", "11/09/2026",
-                "horario", "14:00", "motivo", "Surdez momentanea",
-                "observacaoMedica", "", "status", "AGENDADA", "tipo", "ESPECIALIZADA"));
-        inserirSemValidacao("consultas", map("id", "Q01OEJKS", "pacienteId", "P1L4KGN",
-                "profissionalId", "OI3023K", "data", "10/09/2026",
-                "horario", "09:30", "motivo", "Dor de cabeça",
-                "observacaoMedica", "", "status", "AGENDADA", "tipo", "ESPECIALIZADA"));
-
-        inserirSemValidacao("internacoes", map("id", "1OAJFoAs", "pacienteId", "IWK3MFG",
-                "profissionalId", "OI2034R", "quartoId", "IJGIPAT",
-                "dataEntrada", "11/09/2026", "dataPrevistaAlta", "15/09/2026",
-                "observacaoMedica", "Paciente em observacao"));
+    @GetMapping("/pacientes")
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> listarPacientes() {
+        return pacientes.findAll().stream().map(mapper::paraApi).toList();
     }
 
-    @GetMapping("/{tipo}")
-    public List<Map<String, Object>> listar(@PathVariable String tipo,
-                                            @RequestParam(required = false) String status,
-                                            @RequestParam(required = false) String especialidade) {
-        validarTipo(tipo);
-        return registros.get(tipo).values().stream()
-                .filter(item -> status == null || status.equalsIgnoreCase(String.valueOf(item.get("status"))))
-                .filter(item -> especialidade == null || especialidade.equalsIgnoreCase(String.valueOf(item.get("especialidade"))))
-                .map(item -> (Map<String, Object>) new LinkedHashMap<>(item))
-                .toList();
+    @GetMapping("/pacientes/{id}")
+    @Transactional(readOnly = true)
+    public Map<String, Object> buscarPaciente(@PathVariable String id) {
+        return mapper.paraApi(buscar(pacientes::findById, "Paciente", id));
     }
 
-    @GetMapping("/{tipo}/{id}")
-    public Map<String, Object> buscar(@PathVariable String tipo, @PathVariable String id) {
-        validarTipo(tipo);
-        Map<String, Object> item = registros.get(tipo).get(id);
-        if (item == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, tipo + " nao encontrado: " + id);
-        }
-        return new LinkedHashMap<>(item);
+    @PostMapping("/pacientes")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> criarPaciente(@RequestBody Map<String, Object> dados) {
+        Paciente paciente = mapper.novoPaciente(dados);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.paraApi(pacientes.save(paciente)));
     }
 
-    @PostMapping("/{tipo}")
-    public Map<String, Object> criar(@PathVariable String tipo,
-                                     @RequestBody Map<String, Object> dados) {
-        validarTipo(tipo);
-        validarRegra(tipo, dados);
-        Map<String, Object> novo = new LinkedHashMap<>(dados);
-        String id = String.valueOf(novo.getOrDefault("id", gerarId(tipo)));
-        novo.put("id", id);
-        aplicarPadroes(tipo, novo);
-        registros.get(tipo).put(id, novo);
-        return new LinkedHashMap<>(novo);
+    @PutMapping("/pacientes/{id}")
+    @Transactional
+    public Map<String, Object> atualizarPaciente(
+            @PathVariable String id, @RequestBody Map<String, Object> dados) {
+        Paciente paciente = buscar(pacientes::findById, "Paciente", id);
+        mapper.atualizarPaciente(paciente, dados);
+        return mapper.paraApi(pacientes.save(paciente));
     }
 
-    @PutMapping("/{tipo}/{id}")
-    public Map<String, Object> atualizar(@PathVariable String tipo, @PathVariable String id,
-                                         @RequestBody Map<String, Object> dados) {
-        validarTipo(tipo);
-        if (!registros.get(tipo).containsKey(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, tipo + " nao encontrado: " + id);
-        }
-        Map<String, Object> atualizados = new LinkedHashMap<>(dados);
-        atualizados.put("id", id);
-        validarRegra(tipo, atualizados);
-        aplicarPadroes(tipo, atualizados);
-        registros.get(tipo).put(id, atualizados);
-        return new LinkedHashMap<>(atualizados);
+    @DeleteMapping("/pacientes/{id}")
+    @Transactional
+    public ResponseEntity<Void> excluirPaciente(@PathVariable String id) {
+        pacientes.delete(buscar(pacientes::findById, "Paciente", id));
+        return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/{tipo}/{id}")
-    public Map<String, String> excluir(@PathVariable String tipo, @PathVariable String id) {
-        validarTipo(tipo);
-        Map<String, Object> removido = registros.get(tipo).remove(id);
-        if (removido == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, tipo + " nao encontrado: " + id);
-        }
-        return Map.of("id", id, "status", "removido");
+    @GetMapping("/quartos")
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> listarQuartos() {
+        return quartos.findAll().stream().map(mapper::paraApi).toList();
     }
 
-    private void validarTipo(String tipo) {
-        if (!TIPOS.contains(tipo)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recurso nao encontrado: " + tipo);
-        }
+    @GetMapping("/quartos/{id}")
+    @Transactional(readOnly = true)
+    public Map<String, Object> buscarQuarto(@PathVariable String id) {
+        return mapper.paraApi(buscar(quartos::findById, "Quarto", id));
     }
 
-    private void validarRegra(String tipo, Map<String, Object> dados) {
-        if ("quartos".equals(tipo)) {
-            int maxima = inteiro(dados.get("capacidadeMaxima"), 0);
-            int atual = inteiro(dados.get("capacidadeAtual"), 0);
-            if (maxima < 1 || atual < 0 || atual > maxima) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Capacidade invalida: capacidade atual deve ficar entre 0 e a capacidade maxima");
-            }
-        }
-        if ("consultas".equals(tipo)) {
-            String status = String.valueOf(dados.getOrDefault("status", "AGENDADA")).toUpperCase();
-            try {
-                Set.of("AGENDADA", "CONFIRMADA", "EM_ATENDIMENTO", "CONCLUIDA", "CANCELADA", "NAO_COMPARECEU").contains(status);
-                if (!Set.of("AGENDADA", "CONFIRMADA", "EM_ATENDIMENTO", "CONCLUIDA", "CANCELADA", "NAO_COMPARECEU")
-                        .contains(status)) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Situacao de consulta invalida");
-                }
-            } catch (NullPointerException ignored) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Situacao de consulta invalida");
-            }
-        }
+    @GetMapping("/{recurso}")
+    public void recursoIndisponivel(@PathVariable String recurso) {
+        throw naoEncontrado("Recurso não integrado à API: " + recurso);
     }
 
-    private void aplicarPadroes(String tipo, Map<String, Object> dados) {
-        if ("consultas".equals(tipo) && !dados.containsKey("status")) {
-            dados.put("status", "AGENDADA");
-        }
-        if ("quartos".equals(tipo)) {
-            int maxima = inteiro(dados.get("capacidadeMaxima"), 0);
-            int atual = inteiro(dados.get("capacidadeAtual"), 0);
-            dados.put("situacaoAtual", atual >= maxima ? "Ocupado" : "Disponivel");
-        }
-        if ("profissionais".equals(tipo) && !dados.containsKey("disponibilidade")) {
-            dados.put("disponibilidade", true);
-        }
+    @GetMapping("/{recurso}/{id}")
+    public void registroIndisponivel(@PathVariable String recurso, @PathVariable String id) {
+        throw naoEncontrado("Recurso não integrado à API: " + recurso);
     }
 
-    private int inteiro(Object valor, int padrao) {
-        if (valor == null) {
-            return padrao;
-        }
-        try {
-            return Integer.parseInt(String.valueOf(valor));
-        } catch (NumberFormatException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valor numerico invalido: " + valor);
-        }
+    @PostMapping("/{recurso}")
+    public void criacaoIndisponivel(@PathVariable String recurso) {
+        throw naoEncontrado("Criação não integrada para o recurso: " + recurso);
     }
 
-    private String gerarId(String tipo) {
-        String prefixo = switch (tipo) {
-            case "pacientes" -> "PAC";
-            case "profissionais" -> "PRO";
-            case "consultas" -> "CON";
-            case "internacoes" -> "INT";
-            case "quartos" -> "QUA";
-            default -> "REG";
-        };
-        return prefixo + String.format("%04d", sequencia.getAndIncrement());
+    @PutMapping("/{recurso}/{id}")
+    public void atualizacaoIndisponivel(@PathVariable String recurso, @PathVariable String id) {
+        throw naoEncontrado("Atualização não integrada para o recurso: " + recurso);
     }
 
-    private void inserirSemValidacao(String tipo, Map<String, Object> dados) {
-        registros.get(tipo).put(String.valueOf(dados.get("id")), dados);
+    @DeleteMapping("/{recurso}/{id}")
+    public void exclusaoIndisponivel(@PathVariable String recurso, @PathVariable String id) {
+        throw naoEncontrado("Exclusão não integrada para o recurso: " + recurso);
     }
 
-    private static Map<String, Object> map(Object... pares) {
-        Map<String, Object> resultado = new LinkedHashMap<>();
-        for (int i = 0; i < pares.length; i += 2) {
-            resultado.put(String.valueOf(pares[i]), pares[i + 1]);
-        }
-        return resultado;
+    private <T> T buscar(
+            Function<String, java.util.Optional<T>> repositorio, String tipo, String id) {
+        return repositorio.apply(id)
+                .orElseThrow(() -> naoEncontrado(tipo + " não encontrado: " + id));
+    }
+
+    private ResponseStatusException naoEncontrado(String mensagem) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, mensagem);
     }
 }

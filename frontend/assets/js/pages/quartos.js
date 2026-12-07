@@ -1,50 +1,49 @@
-import { criarLinhaQuarto } from "../componentes/linha-quarto.js";
+import { requisicaoApi, configurarBuscaTabela } from '../api.js';
+import { criarLinhaQuarto } from '../componentes/linha-quarto.js';
 
-const CAMINHO_JSON = '../assets/js/dados.json';
+const recurso = 'quartos';
+const painel = document.querySelector('[data-type="lista-quartos"]');
+let quartos = [];
+configurarBuscaTabela(painel);
+document.querySelector('form[aria-label="Formulário de quarto"]')?.closest('section')?.remove();
+document.querySelector('.app-heading a[href="#cadastro"]')?.remove();
 
-async function main() {
-    const resposta = await fetch(CAMINHO_JSON);
-    const dados = await resposta.json();
-
-    const painel = document.querySelector('[data-type="lista-quartos"]');
-    if (!painel) {
-        console.warn('Painel de quartos não encontrado');
-        return;
-    }
-
+function renderizar() {
+    painel.querySelector('.app-table-wrap')?.remove();
     const empty = painel.querySelector('.app-empty');
-    if (empty) empty.remove();
+    if (empty) empty.hidden = quartos.length > 0;
+    if (quartos.length === 0) return;
 
     const wrap = document.createElement('div');
-    wrap.classList.add('app-table-wrap');
-
+    wrap.className = 'app-table-wrap';
     const tabela = document.createElement('table');
-    tabela.classList.add('app-table');
+    tabela.className = 'app-table';
     tabela.innerHTML = `
-        <thead>
-        <tr>
-            <th>Número</th>
-            <th>Andar</th>
-            <th>Capacidade</th>
-            <th>Situação</th>
-            <th class="app-table__actions">Ações</th>
-        </tr>
-        </thead>
-        <tbody></tbody>
-    `;
-
+        <thead><tr><th>Número</th><th>Andar</th><th>Capacidade</th><th>Situação</th></tr></thead>
+        <tbody></tbody>`;
+    const tbody = tabela.querySelector('tbody');
+    quartos.forEach(quarto => {
+        const linha = criarLinhaQuarto(quarto);
+        linha.dataset.id = quarto.id;
+        linha.querySelector('.app-table__actions')?.remove();
+        tbody.appendChild(linha);
+    });
     wrap.appendChild(tabela);
     painel.appendChild(wrap);
-
-    const tbody = tabela.querySelector('tbody');
-    dados.quartos.forEach(q => {
-        tbody.appendChild(criarLinhaQuarto(q));
-    });
-
-    const contador = painel.querySelector('.app-record-count');
-    if (contador) {
-        contador.textContent = `${dados.quartos.length} registro(s)`;
-    }
+    painel.querySelector('.app-record-count').textContent = `${quartos.length} registro(s)`;
 }
 
-main();
+async function carregar() {
+    quartos = await requisicaoApi(recurso);
+    renderizar();
+}
+
+carregar().catch(erro => {
+    painel.querySelector('.app-empty').hidden = false;
+    painel.querySelector('.app-empty strong').textContent = 'Não foi possível carregar os quartos';
+    painel.querySelector('.app-record-count').textContent = 'Falha ao consultar a API';
+    painel.prepend(Object.assign(document.createElement('p'), {
+        className: 'app-api-message',
+        textContent: erro.message
+    }));
+});

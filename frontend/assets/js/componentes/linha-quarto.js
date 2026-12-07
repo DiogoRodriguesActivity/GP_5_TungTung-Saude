@@ -29,10 +29,14 @@ export function criarLinhaQuarto(q) {
 
     const btnEditar = document.createElement('button');
     btnEditar.textContent = 'Editar';
+    btnEditar.type = 'button';
+    btnEditar.dataset.action = 'editar';
 
     const btnExcluir = document.createElement('button');
     btnExcluir.classList.add('app-table__delete');
     btnExcluir.textContent = 'Excluir';
+    btnExcluir.type = 'button';
+    btnExcluir.dataset.action = 'excluir';
 
     tdAcoes.append(btnEditar, btnExcluir);
 
